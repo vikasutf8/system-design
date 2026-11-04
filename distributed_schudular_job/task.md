@@ -150,7 +150,7 @@ Status note: the application was intentionally not started by the implementation
 ## 10. Docker and Local Stack
 
 - [x] Create multi-stage `Dockerfile` for Java 25.
-- [x] Create `docker-compose.yml` with PostgreSQL, Redis, application, Prometheus, and Grafana.
+- [x] Create `docker-compose.yml` with PostgreSQL, Redis, RedisInsight, application, Prometheus, and Grafana.
 - [x] Add PostgreSQL healthcheck.
 - [x] Add Redis healthcheck.
 - [x] Add application healthcheck.
@@ -159,6 +159,7 @@ Status note: the application was intentionally not started by the implementation
 - [x] Add `prometheus/prometheus.yml`.
 - [x] Add `prometheus/alerts.yml`.
 - [x] Add Grafana datasource and dashboard provisioning files.
+- [x] Add RedisInsight GUI at `http://localhost:5540`.
 - [x] Validate `docker compose config`.
 - [ ] Verify Docker image builds successfully.
 - [ ] Verify full stack starts and the application becomes healthy.

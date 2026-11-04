@@ -195,9 +195,9 @@ The submission latency is independent of Redis availability.
 1. A worker reads from the ready stream with `XREADGROUP`.
 2. It conditionally transitions the job to `RUNNING`, guarded by `generation`.
 3. It invokes the adapter for the job type with a timeout and idempotency key.
-4. On success, it updates PostgreSQL to `SUCCEEDED` and acknowledges the stream message.
+4. On success, it updates PostgreSQL to `SUCCEEDED`, best-effort updates the job hash, and acknowledges the stream message.
 5. On failure, it computes backoff, transitions to `RETRYING`, updates Redis, and acknowledges.
-6. On exhausted attempts, it transitions to `DEAD`, appends to the DLQ stream, and acknowledges.
+6. On exhausted attempts, it transitions to `DEAD`, best-effort updates the job hash, appends to the DLQ stream, and acknowledges.
 
 ### 5.4 Recover
 

@@ -108,6 +108,7 @@ public class WorkerService {
         JobLogContext.setJob(jobId, job.type(), job.generation(), job.attempts(), workerId);
         log.info("event=worker.claim.succeeded jobId={} type={} attempt={} generation={}",
                 jobId, job.type(), job.attempts(), job.generation());
+        dispatchService.updateHash(job, "RUNNING");
 
         JsonNode payload;
         try {
@@ -141,6 +142,7 @@ public class WorkerService {
             boolean updated = jobStateDao.markSucceeded(jobId, job.generation());
             finishExecution(execution, "SUCCEEDED", null, null);
             if (updated) {
+                dispatchService.updateHash(job, "SUCCEEDED");
                 metrics.recordExecution(job.type(), "SUCCEEDED", durationMs);
                 log.info("event=job.succeeded jobId={} type={} attempt={} durationMs={}",
                         jobId, job.type(), job.attempts(), durationMs);
@@ -176,6 +178,7 @@ public class WorkerService {
         if (!error.retryable() || exhausted) {
             boolean updated = jobStateDao.markDead(job.id(), job.generation(), error.getMessage());
             if (updated) {
+                dispatchService.updateHash(job, "DEAD");
                 metrics.recordDead(job.type());
                 dispatchService.deadLetterAndAck(
                         job.id(), job.generation(), job.type(),

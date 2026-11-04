@@ -193,6 +193,7 @@ Services:
 | Prometheus metrics | http://localhost:8080/actuator/prometheus |
 | Prometheus UI | http://localhost:9090 |
 | Grafana | http://localhost:3000 |
+| RedisInsight | http://localhost:5540 |
 
 Grafana login defaults:
 
@@ -202,6 +203,27 @@ password: admin
 ```
 
 Change `GRAFANA_PASSWORD` in `.env` before exposing Grafana outside your machine.
+
+### 6.1 RedisInsight
+
+Open `http://localhost:5540` and add a Redis database:
+
+| Field | Value |
+|---|---|
+| Host | `redis` |
+| Port | `6379` |
+| Database | `0` |
+| Username | empty |
+| Password | empty unless `REDIS_PASSWORD` is set |
+
+Use `redis` rather than `localhost`: RedisInsight runs in its own container, so `localhost` points back to the RedisInsight container.
+
+Useful views:
+
+- **Browser** — inspect `job:{0}:*` hashes, `scheduled:{0}` ZSET, and `ready:{0}` / `dlq:{0}` streams.
+- **Workbench** — run `SCAN 0 MATCH * COUNT 100`, `HGETALL`, `ZRANGE`, `XRANGE`, and `XINFO GROUPS`.
+
+RedisInsight state is stored in the `redisinsight-data` volume. `docker compose down -v` removes it along with the other local data.
 
 Stop the stack:
 
@@ -215,7 +237,7 @@ Stop and delete all data volumes:
 docker compose down -v
 ```
 
-`down -v` destroys PostgreSQL, Redis, Prometheus, and Grafana data. Use it only when you want a clean local reset.
+`down -v` destroys PostgreSQL, Redis, RedisInsight, Prometheus, and Grafana data. Use it only when you want a clean local reset.
 
 ## 7. Configuration
 

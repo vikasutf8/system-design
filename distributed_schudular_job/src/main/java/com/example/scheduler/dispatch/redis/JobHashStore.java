@@ -1,6 +1,7 @@
 package com.example.scheduler.dispatch.redis;
 
 import com.example.scheduler.job.entity.Job;
+import com.example.scheduler.job.repository.ClaimedJob;
 import com.example.scheduler.job.repository.ScheduledJob;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
@@ -65,6 +66,19 @@ public class JobHashStore {
         );
     }
 
+    public void write(ClaimedJob job, String status) {
+        writeRaw(
+                job.id(),
+                job.type(),
+                job.payload(),
+                status,
+                job.scheduledAt(),
+                job.attempts(),
+                job.maxAttempts(),
+                job.generation()
+        );
+    }
+
     public void writeRaw(
             UUID jobId,
             String type,
@@ -75,17 +89,17 @@ public class JobHashStore {
             int maxAttempts,
             long generation
     ) {
-        Map<String, String> values = new LinkedHashMap<>();
-        values.put("type", type);
-        values.put("payload", payload);
-        values.put("status", status);
-        values.put("scheduled_at", Long.toString(scheduledAt.toEpochMilli()));
-        values.put("attempts", Integer.toString(attempts));
-        values.put("max_attempts", Integer.toString(maxAttempts));
-        values.put("generation", Long.toString(generation));
-        values.put("updated_at", Long.toString(Instant.now().toEpochMilli()));
-        redisTemplate.opsForHash().putAll(redisKeys.job(jobId), values);
-        log.debug("event=redis.job_hash.write jobId={} status={} generation={}",
-                jobId, status, generation);
+Map<String, String> values = new LinkedHashMap<>();
+values.put("type", type);
+values.put("payload", payload);
+values.put("status", status);
+values.put("scheduled_at", Long.toString(scheduledAt.toEpochMilli()));
+values.put("attempts", Integer.toString(attempts));
+values.put("max_attempts", Integer.toString(maxAttempts));
+values.put("generation", Long.toString(generation));
+values.put("updated_at", Long.toString(Instant.now().toEpochMilli()));
+redisTemplate.opsForHash().putAll(redisKeys.job(jobId), values);
+log.debug("event=redis.job_hash.write jobId={} status={} generation={}",
+        jobId, status, generation);
     }
 }

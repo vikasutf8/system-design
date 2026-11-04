@@ -79,6 +79,8 @@ class WorkerServiceTest {
         workerService.process(record());
 
         verify(jobStateDao).markSucceeded(jobId, 1L);
+        verify(dispatchService).updateHash(job, "RUNNING");
+        verify(dispatchService).updateHash(job, "SUCCEEDED");
         verify(dispatchService).ack(recordId);
         verify(metrics).recordExecution(eq("NOOP"), eq("SUCCEEDED"), anyLong());
 
@@ -99,6 +101,9 @@ class WorkerServiceTest {
         workerService.process(record());
 
         verify(jobStateDao).markRetrying(eq(jobId), eq(1L), any(), eq("temporary"));
+        verify(dispatchService).updateHash(job, "RUNNING");
+        verify(dispatchService, never()).updateHash(job, "SUCCEEDED");
+        verify(dispatchService, never()).updateHash(job, "DEAD");
         verify(dispatchService).rescheduleAndAck(eq(jobId), any(), eq(1), eq(2L), eq(recordId));
         verify(dispatchService, never()).deadLetterAndAck(any(), anyLong(), any(), any(), any(), any());
     }
@@ -113,6 +118,8 @@ class WorkerServiceTest {
         workerService.process(record());
 
         verify(jobStateDao).markDead(jobId, 1L, "permanent");
+        verify(dispatchService).updateHash(job, "RUNNING");
+        verify(dispatchService).updateHash(job, "DEAD");
         verify(dispatchService).deadLetterAndAck(
                 eq(jobId), eq(1L), eq("NOOP"), eq("Permanent"), eq("permanent"), eq(recordId));
     }

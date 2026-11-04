@@ -231,7 +231,7 @@ AI is optional and isolated from the scheduler core:
 
 The repository includes:
 
-- `docker-compose.yml`: PostgreSQL, Redis, the application, Prometheus, and Grafana.
+- `docker-compose.yml`: PostgreSQL, Redis, RedisInsight, the application, Prometheus, and Grafana.
 - `Dockerfile`: multi-stage Maven build with a Java 25 runtime.
 - `prometheus/prometheus.yml`: scrapes `/actuator/prometheus`.
 - `prometheus/alerts.yml`: leader, DLQ, outbox, failure-rate, and reclaim alerts.
@@ -815,18 +815,21 @@ process(message):
       metrics.staleUpdate("claim")
       return
 
+  redis.updateJobHash(claimed, "RUNNING")   // best effort; PostgreSQL remains authoritative
   startedAt = now()
   timer.start()
   try:
       executorRegistry.get(job.type).execute(job, idempotencyKey(job))
       // Success is conditional on generation.
       updated = jobs.markSucceeded(jobId, gen)
+      if updated: redis.updateJobHash(claimed, "SUCCEEDED")   // best effort
       XACK ready workers message.id
       if not updated: metrics.staleUpdate("success")
   catch retryable error:
       failures = claimed.attempts
       if failures >= claimed.maxAttempts:
           jobs.markDead(jobId, gen, error)
+          redis.updateJobHash(claimed, "DEAD")   // best effort
           redis.dlqAndAck(jobId, gen, error, message.id)
       else:
           next = retryPolicy.nextAt(failures, now())
@@ -834,6 +837,7 @@ process(message):
           redis.rescheduleAndAck(jobId, next, gen + 1, message.id)
   catch permanent error:
       jobs.markDead(jobId, gen, error)
+      redis.updateJobHash(claimed, "DEAD")   // best effort
       redis.dlqAndAck(jobId, gen, error, message.id)
   finally:
       metrics.recordExecution(job.type, outcome, timer.duration())

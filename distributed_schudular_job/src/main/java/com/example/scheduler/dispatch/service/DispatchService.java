@@ -4,6 +4,7 @@ import com.example.scheduler.dispatch.config.LuaScripts;
 import com.example.scheduler.dispatch.redis.JobHashStore;
 import com.example.scheduler.dispatch.redis.RedisKeys;
 import com.example.scheduler.job.entity.Job;
+import com.example.scheduler.job.repository.ClaimedJob;
 import com.example.scheduler.observability.metrics.SchedulerMetrics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,6 +56,18 @@ public class DispatchService {
 
     public void refreshHash(Job job) {
         jobHashStore.write(job);
+    }
+
+    public void updateHash(ClaimedJob job, String status) {
+        try {
+            jobHashStore.write(job, status);
+            log.debug("event=redis.job_hash.updated jobId={} status={} generation={}",
+                    job.id(), status, job.generation());
+        } catch (RuntimeException error) {
+            metrics.recordRedisError("hash");
+            log.warn("event=redis.job_hash.update.failed jobId={} status={} errorClass={}",
+                    job.id(), status, error.getClass().getSimpleName());
+        }
     }
 
     public void ack(RecordId recordId) {
