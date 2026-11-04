@@ -48,11 +48,12 @@ The primary design is **Spring Boot + PostgreSQL + Redis**, as described in `arc
 | Assumption | Value |
 |---|---|
 | Java version | Java 25 (virtual threads enabled; worker pool remains bounded) |
-| Spring Boot | 3.x |
+| Spring Boot | 4.1.2 |
 | PostgreSQL | 15+ |
 | Redis | 7+ (Streams, consumer groups, `XAUTOCLAIM`) |
 | Deployment | Kubernetes or equivalent container platform |
 | Observability | Micrometer, Actuator, Prometheus, Grafana, Alertmanager |
+| API docs | springdoc-openapi + Swagger UI |
 | Team size | 1–3 engineers |
 | Delivery style | Two-week increments; every phase ends with a demonstrable outcome |
 
@@ -371,6 +372,8 @@ spring:
         order_inserts: true
         order_updates: true
         generate_statistics: false
+        type:
+          json_format_mapper: jackson3
   jackson:
     default-property-inclusion: non_null
     serialization:
@@ -508,7 +511,7 @@ Every alert must include severity, threshold rationale, and a runbook link.
 | Unit | Retry math, state transitions, adapters, validation | JUnit 5, AssertJ |
 | Integration | PostgreSQL, Redis, Flyway, Lua scripts | Testcontainers |
 | Concurrency | Claim races, generation guards, leader overlap | Multi-threaded integration tests |
-| Contract | API request/response schema | Spring REST Docs or OpenAPI validation |
+| Contract | API request/response schema | springdoc OpenAPI at `/v3/api-docs`; Swagger UI at `/docs` |
 | Failure injection | Worker kill, leader kill, Redis restart, DB pause | Toxiproxy, test profiles, chaos scripts |
 | Load | Drain rate, latency, backlog behavior | k6 or Gatling |
 | Soak | Memory leaks, pool exhaustion, log volume | Long-running load profile |

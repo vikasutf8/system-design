@@ -26,6 +26,8 @@ spring:
       hibernate:
         jdbc:
           time_zone: UTC
+        type:
+          json_format_mapper: jackson3
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -34,7 +36,7 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
-      timeout: ${REDIS_TIMEOUT:2s}
+      timeout: ${REDIS_TIMEOUT:5s}
       lettuce:
         pool:
           max-active: ${REDIS_POOL_MAX_ACTIVE:16}
@@ -43,6 +45,14 @@ spring:
   jackson:
     deserialization:
       fail-on-unknown-properties: false
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /docs
+    operations-sorter: alpha
+    tags-sorter: alpha
 
 management:
   endpoints:

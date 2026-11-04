@@ -2,8 +2,8 @@
 
 **Status:** Draft  
 **Last updated:** 2026-11-04  
-**Stack:** Java 25, Spring Boot 4.1.2, PostgreSQL, Redis, Prometheus, Grafana  
-**Related documents:** [arch.md](./arch.md) · [plan.md](./plan.md) · [lld.md](./lld.md)
+**Stack:** Java 25, Spring Boot 4.1.2, PostgreSQL, Redis, springdoc/OpenAPI, Prometheus, Grafana
+**Related documents:** [arch.md](./arch.md) · [plan.md](./plan.md) · [lld.md](./lld.md) · [swagger.md](./swagger.md)
 
 ---
 

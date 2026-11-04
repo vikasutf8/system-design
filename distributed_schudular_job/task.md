@@ -24,7 +24,7 @@ Status note: the application was intentionally not started by the implementation
 - [x] Create Maven `pom.xml`.
 - [x] Configure Java 25 release and UTF-8 encoding.
 - [x] Add Spring Boot web, JPA, JDBC, Redis, validation, actuator, aspect, and Flyway starters.
-- [x] Add PostgreSQL, Flyway PostgreSQL, and Micrometer Prometheus dependencies.
+- [x] Add PostgreSQL, Flyway PostgreSQL, Micrometer Prometheus, and springdoc OpenAPI dependencies.
 - [x] Add Maven Enforcer rules for Java 25 and Maven 3.9+.
 - [x] Create `SchedulerApplication` entry point.
 - [x] Create `AsyncConfig` with a bounded worker executor.
@@ -76,6 +76,11 @@ Status note: the application was intentionally not started by the implementation
 - [x] Implement `JobLifecycleService` cancel and reschedule.
 - [x] Implement `JobController` submit/get/executions/cancel/reschedule endpoints.
 - [x] Implement RFC 7807-style `ApiExceptionHandler`.
+- [x] Add springdoc OpenAPI configuration and Swagger UI.
+- [x] Annotate job, DLQ, and mock webhook endpoints with OpenAPI metadata.
+- [x] Create `swagger.md` with Swagger UI and OpenAPI JSON URLs.
+- [x] Document the OpenAI `AI_PROMPT` request in `swagger.md`.
+- [ ] Verify Swagger UI at `/docs` and OpenAPI JSON at `/v3/api-docs` after restart.
 - [ ] Add endpoint-level integration tests.
 - [ ] Verify request validation and idempotency behavior under concurrent submissions.
 

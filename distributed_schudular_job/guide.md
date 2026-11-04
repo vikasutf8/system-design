@@ -59,6 +59,9 @@ mvnw.cmd
 Dockerfile
 docker-compose.yml
 .env.example
+guide.md
+swagger.md
+issue.md
 application.yml                  -> src/main/resources/application.yml
 application-local.yml            -> src/main/resources/application-local.yml
 V1__init.sql                     -> src/main/resources/db/migration/V1__init.sql
@@ -227,6 +230,8 @@ Most settings have environment-variable overrides. The main values are:
 | `DB_POOL_SIZE` | `20` | Hikari maximum pool size |
 | `REDIS_HOST` | `localhost` | Redis host |
 | `REDIS_PORT` | `6379` | Redis port |
+| `REDIS_TIMEOUT` | `5s` | Redis command timeout; keep above `WORKER_BLOCK_MS` |
+| `WORKER_BLOCK_MS` | `2000` | Blocking stream read duration |
 | `SCHEDULER_SHARD` | `0` | Redis key shard suffix |
 | `WORKER_ENABLED` | `true` | Enable stream consumption |
 | `WORKER_CONCURRENCY` | `16` | Worker threads |
@@ -246,13 +251,29 @@ Most settings have environment-variable overrides. The main values are:
 
 Configuration is in `src/main/resources/application.yml`. Override values with environment variables rather than editing the file for deployments.
 
+Hibernate uses the Jackson 3 JSON mapper for `jsonb` fields:
+
+```yaml
+spring:
+  jpa:
+    properties:
+      hibernate:
+        type:
+          json_format_mapper: jackson3
+```
+
+Do not remove this while the entities use `tools.jackson.databind.JsonNode`.
+
 ### 7.1 Important tuning relationship
 
 Set the worker lease longer than the normal job execution time:
 
 ```text
 WORKER_LEASE_MS > p99 job duration
+REDIS_TIMEOUT > WORKER_BLOCK_MS
 ```
+
+The second rule prevents normal blocking stream reads from being reported as `QueryTimeoutException`.
 
 If the lease expires while a job is still running, another worker can reclaim it. The database generation guard prevents two commits from both succeeding, but the external side effect may still run twice. Webhook jobs send a stable `Idempotency-Key`; downstream systems must honor it.
 
@@ -276,6 +297,16 @@ curl -sS http://localhost:8080/api/v1/jobs \
 ```
 
 The API key filter is a development convenience. Use OAuth2, mTLS, or an authenticated gateway in production.
+
+### 8.1 Swagger / OpenAPI
+
+After starting the application:
+
+- Swagger UI: `http://localhost:8080/docs`
+- Direct Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+
+Use **Authorize** in Swagger UI to set `X-API-Key` when `SCHEDULER_API_KEY` is configured. Full documentation, including the OpenAI `AI_PROMPT` example and client generation, is in `swagger.md`.
 
 ## 9. API Examples
 
@@ -688,6 +719,7 @@ Check `RETRY_BASE_MS`, `RETRY_CAP_MS`, and `RETRY_JITTER_RATIO`. Jitter intentio
 Run these checks after starting the application:
 
 - [ ] `curl /actuator/health` returns `UP`.
+- [ ] `http://localhost:8080/docs` loads Swagger UI and `/v3/api-docs` returns JSON.
 - [ ] Submit a `NOOP` job; status becomes `SUCCEEDED`.
 - [ ] Submit with the same idempotency key; the same job ID is returned with HTTP 200.
 - [ ] Submit a future job; the outbox row becomes `SENT`.

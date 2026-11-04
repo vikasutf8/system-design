@@ -36,6 +36,7 @@ Conventions:
 | Redis | Redis 7+ (Redis 7.4 in Docker Compose) |
 | Migrations | Flyway (`src/main/resources/db/migration`) |
 | JSON | Jackson 3 (`tools.jackson`) as provided by Spring Boot 4 |
+| API docs | springdoc-openapi 3.1.1 + Swagger UI |
 | Observability | Actuator + Micrometer + Prometheus + Grafana |
 | Testing | JUnit 5/6, AssertJ, Spring Boot Test, Testcontainers-ready |
 
@@ -63,6 +64,7 @@ distributed_schudular_job/
 ├── docker-compose.yml
 ├── .env.example
 ├── guide.md
+├── swagger.md
 ├── prometheus/
 │   ├── prometheus.yml
 │   └── alerts.yml
@@ -100,6 +102,7 @@ com.example.scheduler
 ├── common
 │   ├── config
 │   │   ├── AsyncConfig.java
+│   │   ├── OpenApiConfig.java
 │   │   ├── RedisConfig.java
 │   │   └── SchedulerProperties.java
 │   ├── exception
@@ -398,6 +401,8 @@ Do not use a bare `job:<id>` key when a shard tag is present, and do not mix key
 ## 4. API Specification
 
 Base path: `/api/v1`. Content type: `application/json`. Errors use RFC 7807 Problem Details.
+
+Interactive documentation is available at `/docs` (and `/swagger-ui/index.html`); the generated schema is at `/v3/api-docs`. See `swagger.md` for URLs, authentication, and OpenAI examples.
 
 ### 4.1 Submit a job
 
@@ -1203,11 +1208,13 @@ spring:
         order_inserts: true
         order_updates: true
         generate_statistics: false
+        type:
+          json_format_mapper: jackson3
   data:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
-      timeout: 2s
+      timeout: 5s
       lettuce:
         pool:
           max-active: 16

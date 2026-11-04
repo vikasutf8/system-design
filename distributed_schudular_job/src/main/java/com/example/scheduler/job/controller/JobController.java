@@ -8,6 +8,9 @@ import com.example.scheduler.job.repository.JobExecutionRepository;
 import com.example.scheduler.job.service.JobLifecycleService;
 import com.example.scheduler.job.service.JobQueryService;
 import com.example.scheduler.job.service.JobSubmissionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +31,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/jobs")
+@Tag(name = "Jobs", description = "Submit, inspect, cancel, and reschedule jobs")
 public class JobController {
 
     private static final Logger log = LoggerFactory.getLogger(JobController.class);
@@ -50,8 +54,14 @@ public class JobController {
     }
 
     @PostMapping
+    @Operation(
+            summary = "Submit a job",
+            description = "Returns 202 for a new job and 200 when the idempotency key already exists.")
     public ResponseEntity<JobResponse> submit(
+            @Parameter(description = "Optional idempotency key; replays return the existing job",
+                    example = "submit-123")
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
+            @Parameter(description = "Client identifier for idempotency scoping", example = "demo")
             @RequestHeader(value = "X-Client-Id", defaultValue = "anonymous") String clientId,
             @Valid @RequestBody JobRequest request
     ) {
@@ -64,11 +74,13 @@ public class JobController {
     }
 
     @GetMapping("/{jobId}")
+    @Operation(summary = "Get a job", description = "Returns the current job state from PostgreSQL.")
     public JobResponse get(@PathVariable UUID jobId) {
         return queryService.get(jobId);
     }
 
     @GetMapping("/{jobId}/executions")
+    @Operation(summary = "List job executions", description = "Returns executions newest first.")
     public List<JobExecutionResponse> executions(@PathVariable UUID jobId) {
         queryService.get(jobId);
         return jobExecutionRepository.findByJobIdOrderByStartedAtDesc(jobId)
@@ -78,11 +90,13 @@ public class JobController {
     }
 
     @DeleteMapping("/{jobId}")
+    @Operation(summary = "Cancel a job", description = "Cancels a scheduled, retrying, or running job.")
     public JobResponse cancel(@PathVariable UUID jobId) {
         return lifecycleService.cancel(jobId);
     }
 
     @PatchMapping("/{jobId}/schedule")
+    @Operation(summary = "Reschedule a job", description = "Moves a cancelled or dead job back to SCHEDULED.")
     public JobResponse reschedule(
             @PathVariable UUID jobId,
             @Valid @RequestBody RescheduleRequest request
