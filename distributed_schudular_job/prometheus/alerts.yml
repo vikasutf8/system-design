@@ -1,0 +1,54 @@
+groups:
+  - name: scheduler-alerts
+    rules:
+      - alert: SchedulerNoLeader
+        expr: sum(scheduler_leader) == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No scheduler leader is active"
+          description: "Promotion and cron scheduling cannot make progress without a leader."
+
+      - alert: SchedulerDlqNotEmpty
+        expr: scheduler_queue_depth{queue="dlq"} > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Dead-letter queue is not empty"
+          description: "Inspect the DLQ and replay or fix failed jobs."
+
+      - alert: SchedulerOutboxBacklog
+        expr: scheduler_outbox_pending > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Outbox backlog is growing"
+          description: "The outbox relay may be failing or running behind."
+
+      - alert: SchedulerHighJobFailureRate
+        expr: |
+          sum(rate(scheduler_jobs_failed_total[5m]))
+          /
+          clamp_min(
+            sum(rate(scheduler_jobs_succeeded_total[5m]))
+            + sum(rate(scheduler_jobs_failed_total[5m])),
+            1
+          ) > 0.10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Job failure rate is above 10%"
+          description: "Check worker logs, webhook availability, and retry metrics."
+
+      - alert: SchedulerHighLeaseReclaims
+        expr: sum(rate(scheduler_jobs_reclaimed_total[5m])) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Workers are losing leases frequently"
+          description: "Check worker health, lease duration, and job execution time."

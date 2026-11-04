@@ -1,0 +1,10 @@
+scheduler:
+  security:
+    allow-private-networks: true
+  mock:
+    webhook-enabled: true
+
+logging:
+  level:
+    com.example.scheduler: DEBUG
+    org.springframework.data.redis: INFO
