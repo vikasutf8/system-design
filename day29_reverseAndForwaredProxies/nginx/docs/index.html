@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Day 29 - API Docs (Swagger UI)</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css" />
+    <style>
+      body {
+        margin: 0;
+        background: #fafafa;
+      }
+      .banner {
+        padding: 12px 20px;
+        background: #0b1020;
+        color: #e8ecf7;
+        font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      .banner strong {
+        color: #6ee7b7;
+      }
+      .banner a {
+        color: #60a5fa;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="banner">
+      <strong>Day 29 - Nginx Reverse Proxy API.</strong>
+      Accept the self-signed certificate warning first, then use
+      <em>Try it out</em>. Requests go to the same origin through Nginx.
+      <a href="/static/index.html">Back to demo page</a>
+    </div>
+    <div id="swagger-ui"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+    <script>
+      window.ui = SwaggerUIBundle({
+        url: "/docs/openapi.json",
+        dom_id: "#swagger-ui",
+        deepLinking: true,
+        tryItOutEnabled: true,
+        displayRequestDuration: true,
+        filter: true,
+        persistAuthorization: true,
+        presets: [SwaggerUIBundle.presets.apis],
+        layout: "BaseLayout",
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Day 29 - Nginx Reverse Proxy Lab</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <p class="eyebrow">Day 29 - System Design Lab</p>
+        <h1>Nginx Reverse Proxy</h1>
+        <p class="lede">
+          TLS termination, three Node.js backends, load balancing, static
+          caching, proxy caching, and X-Forwarded headers.
+        </p>
+        <p><a class="docs-link" href="/docs/">Open Swagger UI and try the APIs</a></p>
+      </header>
+
+      <section class="cards">
+        <article class="card">
+          <h2>1. Route a request</h2>
+          <p>Watch the backend id change as nginx balances across app-1, app-2, app-3.</p>
+          <button id="info">GET /api/info</button>
+        </article>
+
+        <article class="card">
+          <h2>2. POST JSON</h2>
+          <p>Send a body through the proxy and inspect what the backend received.</p>
+          <button id="echo">POST /api/echo</button>
+        </article>
+
+        <article class="card">
+          <h2>3. Cache demo</h2>
+          <p>First call is MISS, the next call within 30s is HIT. Check X-Cache-Status.</p>
+          <button id="cached">GET /api/cached</button>
+        </article>
+      </section>
+
+      <section class="output">
+        <div class="output-head">
+          <h2>Response</h2>
+          <span id="status">idle</span>
+        </div>
+        <pre id="result">Click a button to call the API through nginx.</pre>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

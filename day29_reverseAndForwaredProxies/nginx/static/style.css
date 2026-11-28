@@ -1,0 +1,141 @@
+/* Page baseline */
+:root {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --panel: #141b2d;
+  --panel-2: #1b2540;
+  --text: #e8ecf7;
+  --muted: #9aa6c4;
+  --accent: #6ee7b7;
+  --accent-2: #60a5fa;
+  --danger: #f87171;
+  --border: #26314f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at 20% 0%, #16224a 0%, var(--bg) 55%);
+  color: var(--text);
+}
+
+.shell {
+  width: min(1100px, 92vw);
+  margin: 0 auto;
+  padding: 48px 0 64px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+}
+
+.lede {
+  max-width: 720px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.docs-link {
+  display: inline-block;
+  padding: 10px 14px;
+  border: 1px solid #33436d;
+  border-radius: 10px;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.docs-link:hover {
+  border-color: var(--accent-2);
+  background: #1d2a4a;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 32px 0;
+}
+
+.card {
+  background: linear-gradient(180deg, var(--panel), var(--panel-2));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 1.05rem;
+}
+
+.card p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+button {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #33436d;
+  border-radius: 10px;
+  background: #1d2a4a;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--accent-2);
+  background: #24345c;
+}
+
+.output {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0e1528;
+}
+
+.output-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  background: #121a30;
+}
+
+.output-head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+#status {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+pre {
+  margin: 0;
+  padding: 18px;
+  max-height: 480px;
+  overflow: auto;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #c9d4f2;
+}

@@ -1,0 +1,212 @@
+{
+  "info": {
+    "_postman_id": "b2f4b7c8-3d29-4a11-9f4e-day29proxy01",
+    "name": "Day 29 - Reverse Proxy & Load Balancing",
+    "description": "Import this collection, set the collection variable baseUrl to https://localhost:8443, and turn OFF Settings -> General -> SSL certificate verification (self-signed cert). Run 'Load balancing burst' with the Collection Runner 9 iterations to see app-1/app-2/app-3 rotate.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:8443"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('body says ok', () => pm.expect(pm.response.json().status).to.eql('ok'));",
+              "pm.test('backend header exists', () => pm.expect(pm.response.headers.has('X-Backend-Server')).to.be.true);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "2. Info (client IP + X-Forwarded)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('has backend id', () => pm.expect(body.serverId).to.match(/^app-[123]$/));",
+              "pm.test('has X-Real-IP', () => pm.expect(body.xRealIp).to.be.a('string').and.not.empty);",
+              "pm.test('has X-Forwarded-For', () => pm.expect(body.xForwardedFor).to.be.a('string').and.not.empty);",
+              "pm.test('scheme is https', () => pm.expect(body.xForwardedProto).to.eql('https'));",
+              "console.log('serverId:', body.serverId, '| xRealIp:', body.xRealIp, '| xff:', body.xForwardedFor);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Forwarded-For",
+            "value": "203.0.113.7",
+            "description": "Simulates an upstream proxy chain; nginx appends the real peer."
+          }
+        ],
+        "url": "{{baseUrl}}/api/info"
+      }
+    },
+    {
+      "name": "3. GET echo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('query is echoed', () => pm.expect(pm.response.json().query.hello).to.eql('world'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/echo?hello=world&day=29"
+      }
+    },
+    {
+      "name": "4. POST echo (JSON)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('body is echoed', () => pm.expect(body.received.name).to.eql('Vikas'));",
+              "pm.test('content type is json', () => pm.expect(body.contentType).to.include('application/json'));",
+              "pm.test('has X-Real-IP', () => pm.expect(body.xRealIp).to.be.a('string').and.not.empty);",
+              "console.log('POST handled by:', body.serverId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Vikas\",\n  \"topic\": \"reverse proxy\",\n  \"day\": 29\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/api/echo"
+      }
+    },
+    {
+      "name": "5. Cached endpoint (run twice)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('has X-Cache-Status', () => pm.expect(pm.response.headers.has('X-Cache-Status')).to.be.true);",
+              "const cache = pm.response.headers.get('X-Cache-Status');",
+              "console.log('X-Cache-Status:', cache, '(run again within 30s for HIT)');",
+              "pm.test('cache status is MISS or HIT', () => pm.expect(['MISS', 'HIT']).to.include(cache));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/cached?demo=postman"
+      }
+    },
+    {
+      "name": "6. Static asset (browser cache)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('is html', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));",
+              "pm.test('has long cache control', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('max-age'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/static/index.html"
+      }
+    },
+    {
+      "name": "7. Nginx health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('body says nginx ok', () => pm.expect(pm.response.text()).to.include('nginx ok'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/nginx-health"
+      }
+    },
+    {
+      "name": "8. Load balancing burst (run 9x)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "console.log('Handled by:', body.serverId, '| requestId:', body.requestId);",
+              "pm.test('served by a known backend', () => pm.expect(body.serverId).to.match(/^app-[123]$/));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/info"
+      }
+    }
+  ]
+}

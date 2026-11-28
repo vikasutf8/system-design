@@ -1,0 +1,146 @@
+# Compose project name; prefixes containers/volumes so this lab is easy to clean up.
+name: day29-proxy
+
+services:
+  # ---------------------------------------------------------------------------
+  # Backend 1: a plain Node.js HTTP server. No npm dependencies needed.
+  # ---------------------------------------------------------------------------
+  app1:
+    # Build the image from ./backend/Dockerfile.
+    build:
+      context: ./backend
+    # Identity returned by /api/info so load balancing is visible.
+    environment:
+      SERVER_ID: app-1
+      PORT: "3000"
+      NODE_ENV: production
+      # Structured request lifecycle logs (debug|info|warn|error).
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+      # Include a truncated body in POST logs (lab only).
+      LOG_BODY: "${LOG_BODY:-true}"
+    # Only expose to the Compose network, never to the host directly.
+    expose:
+      - "3000"
+    # Docker considers the container healthy only when /api/health succeeds.
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    # Restart automatically unless an operator stopped it.
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Backend 2: identical image, different SERVER_ID.
+  # ---------------------------------------------------------------------------
+  app2:
+    build:
+      context: ./backend
+    environment:
+      SERVER_ID: app-2
+      PORT: "3000"
+      NODE_ENV: production
+      # Structured request lifecycle logs (debug|info|warn|error).
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+      # Include a truncated body in POST logs (lab only).
+      LOG_BODY: "${LOG_BODY:-true}"
+    expose:
+      - "3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Backend 3: identical image, different SERVER_ID.
+  # ---------------------------------------------------------------------------
+  app3:
+    build:
+      context: ./backend
+    environment:
+      SERVER_ID: app-3
+      PORT: "3000"
+      NODE_ENV: production
+      # Structured request lifecycle logs (debug|info|warn|error).
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+      # Include a truncated body in POST logs (lab only).
+      LOG_BODY: "${LOG_BODY:-true}"
+    expose:
+      - "3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Nginx: TLS termination, load balancing, caching, X-Forwarded headers.
+  # ---------------------------------------------------------------------------
+  nginx:
+    # Pinned image for reproducible labs.
+    image: nginx:1.27-alpine
+    # Host port 8080 -> container HTTP 80 (redirects to HTTPS).
+    # Host port 8443 -> container HTTPS 443 (the real entry point).
+    ports:
+      - "8080:80"
+      - "8443:443"
+    # Mount the main config, site config, reusable snippets, static assets, certs.
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/snippets:/etc/nginx/snippets:ro
+      - ./nginx/static:/var/www/static:ro
+      - ./nginx/docs:/var/www/docs:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      # Cache and logs survive container restarts.
+      - nginx_cache:/var/cache/nginx
+      - nginx_logs:/var/log/nginx
+    # Start only after every backend reports healthy.
+    depends_on:
+      app1:
+        condition: service_healthy
+      app2:
+        condition: service_healthy
+      app3:
+        condition: service_healthy
+    # Verify nginx itself is serving HTTPS and the health endpoint.
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q --no-check-certificate -O - https://127.0.0.1/nginx-health || exit 1",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+# Named volumes keep cache/logs outside the container filesystem.
+volumes:
+  nginx_cache:
+  nginx_logs:
